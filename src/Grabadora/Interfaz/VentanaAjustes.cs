@@ -23,7 +23,8 @@ public sealed class VentanaAjustes : Form
     private readonly ComboBox _idioma = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330 };
     private readonly TextBox _clave = new() { Width = 330, UseSystemPasswordChar = true };
     private readonly TextBox _atajo = new() { Width = 330 };
-    private readonly NumericUpDown _dias = new() { Minimum = 1, Maximum = 3650, Width = 80 };
+    private readonly NumericUpDown _dias = new() { Minimum = 1, Maximum = 3650, Width = 70, Margin = new Padding(0, 0, 6, 0) };
+    private readonly CheckBox _borrar = new() { Text = "Borrar el audio del ordenador a los", AutoSize = true, Margin = new Padding(0, 4, 4, 0) };
     private readonly CheckBox _consentimiento = new() { Text = "Recordarme que avise de que grabo", AutoSize = true };
     private readonly CheckBox _titulo = new() { Text = "Pedir título al empezar", AutoSize = true };
     private readonly CheckBox _calendario = new() { Text = "Proponer el título con mi Google Calendar", AutoSize = true };
@@ -60,6 +61,9 @@ public sealed class VentanaAjustes : Form
         _clave.PlaceholderText = Secretos.ClaveOpenRouter is null ? "sk-or-…" : "Guardada (déjalo vacío para no cambiarla)";
         _atajo.Text = ajustes.Atajo;
         _dias.Value = Math.Clamp(ajustes.DiasRetencion, 1, 3650);
+        _borrar.Checked = ajustes.BorrarAudio;
+        _dias.Enabled = _borrar.Checked;
+        _borrar.CheckedChanged += (_, _) => _dias.Enabled = _borrar.Checked;
         _consentimiento.Checked = ajustes.AvisoConsentimiento;
         _titulo.Checked = ajustes.PedirTitulo;
         _calendario.Checked = ajustes.UsarCalendario;
@@ -84,7 +88,10 @@ public sealed class VentanaAjustes : Form
         Fila("Idioma", _idioma);
         Fila("Clave de OpenRouter", _clave);
         Fila("Atajo de teclado", _atajo);
-        Fila("Borrar audio local tras (días)", _dias);
+        var borrado = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+        borrado.Controls.AddRange([_borrar, _dias,
+            new Label { Text = "días (el Google Doc no se borra nunca)", AutoSize = true, Margin = new Padding(0, 4, 0, 0) }]);
+        Fila("Audio de las grabaciones", borrado);
         Fila("", _titulo);
         Fila("", _consentimiento);
         Fila("", _arranque);
@@ -159,6 +166,7 @@ public sealed class VentanaAjustes : Form
         _ajustes.Idioma = _idioma.SelectedIndex switch { 1 => "en", 2 => "auto", _ => "es" };
         _ajustes.Atajo = _atajo.Text.Trim();
         _ajustes.DiasRetencion = (int)_dias.Value;
+        _ajustes.BorrarAudio = _borrar.Checked;
         _ajustes.AvisoConsentimiento = _consentimiento.Checked;
         _ajustes.PedirTitulo = _titulo.Checked;
         _ajustes.UsarCalendario = _calendario.Checked;

@@ -44,6 +44,10 @@ public sealed class VentanaAsistente : Form
     // Paso 4
     private readonly ComboBox _micro = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360 };
     private readonly ComboBox _idioma = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360 };
+    private readonly CheckBox _escritorio = new()
+    {
+        Text = "Poner un icono en el escritorio para abrir la grabadora", AutoSize = true, Checked = true,
+    };
     private readonly CheckBox _arranque = new() { Text = "Abrir la grabadora al encender el ordenador (recomendado)", AutoSize = true, Checked = true };
     private readonly List<(string Id, string Nombre)> _microfonos;
 
@@ -161,6 +165,7 @@ public sealed class VentanaAsistente : Form
             Negrita("Idioma de las reuniones"),
             _idioma,
             Espacio(4),
+            _escritorio,
             _arranque,
             Espacio(8),
             Negrita("Cómo se usa"),
@@ -232,6 +237,8 @@ public sealed class VentanaAsistente : Form
         _ajustes.Idioma = _idioma.SelectedIndex switch { 1 => "en", 2 => "auto", _ => "es" };
         _ajustes.AsistenteHecho = true;
         _ajustes.Guardar();
+        try { if (_escritorio.Checked && !Accesos.HayEnEscritorio) Accesos.CrearEnEscritorio(); }
+        catch (Exception e) { Registro.Error("No se pudo crear el icono del escritorio", e); }
         try { Arranque.Cambiar(_arranque.Checked); }
         catch (Exception e) { Registro.Error("No se pudo cambiar el arranque con Windows", e); }
         DialogResult = DialogResult.OK;

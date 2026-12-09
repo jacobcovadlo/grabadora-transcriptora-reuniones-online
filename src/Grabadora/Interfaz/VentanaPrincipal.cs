@@ -48,6 +48,13 @@ public sealed class VentanaPrincipal : Form
         var historial = Boton("Historial de grabaciones", () => _app.MostrarHistorial());
         var drive = Boton("Abrir mis reuniones en Drive", AbrirDrive);
         var ayuda = Boton("Ayuda", () => Abrir(Actualizaciones.Web));
+        var icono = Boton("Poner icono en el escritorio", () => { });
+        icono.Click += (_, _) =>
+        {
+            try { Accesos.CrearEnEscritorio(); icono.Visible = false; }
+            catch (Exception e) { MessageBox.Show(this, "No se pudo crear el icono.\n\n" + e.Message, "Grabadora"); }
+        };
+        icono.Visible = !Accesos.HayEnEscritorio;
 
         var panel = new FlowLayoutPanel
         {
@@ -62,7 +69,7 @@ public sealed class VentanaPrincipal : Form
             Titulo("Tus reuniones"), Fila(historial, drive), Espacio(14),
             Nota($"Para grabar sin abrir esta ventana: pulsa {_ajustes.Atajo} o haz clic en el micrófono junto al reloj " +
                  "(puede estar dentro de la flechita ^). Puedes cerrar esta ventana: la grabadora sigue funcionando."),
-            Fila(ayuda),
+            Fila(ayuda, icono),
         ]);
         Controls.Add(panel);
 

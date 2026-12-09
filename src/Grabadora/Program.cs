@@ -96,6 +96,7 @@ internal static class Program
         bool mostrarVentana = !args.Contains(Arranque.ArgumentoInicio);
 
         Actualizaciones.AplicarPendiente();
+        try { Accesos.AsegurarMenuInicio(); } catch (Exception e) { Registro.Error("No se pudo crear el icono del menú Inicio", e); }
         try { Arranque.Reparar(); } catch (Exception e) { Registro.Error("No se pudo revisar el arranque con Windows", e); }
         ApplicationConfiguration.Initialize();
         Application.ThreadException += (_, e) => Registro.Error("Error no controlado en la interfaz", e.Exception);

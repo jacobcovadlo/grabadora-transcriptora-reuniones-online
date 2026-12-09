@@ -156,9 +156,10 @@ public sealed class Procesador : IDisposable
         }
     }
 
-    /// <summary>Borra el audio local de las grabaciones ya subidas hace más de N días.</summary>
+    /// <summary>Si así se ha elegido en Ajustes, borra el audio local de las grabaciones ya subidas hace más de N días.</summary>
     private void Limpiar()
     {
+        if (!_ajustes.BorrarAudio) return;
         var limite = DateTime.Now.AddDays(-Math.Max(1, _ajustes.DiasRetencion));
         foreach (var g in BaseDatos.ConEstado(Estado.Hecho).Where(g => !g.AudioBorrado && g.Inicio < limite))
         {

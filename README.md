@@ -34,7 +34,7 @@ App para Windows que graba tus reuniones online (Teams, Zoom, Meet o cualquier l
 | Historial y registro de errores | `%LOCALAPPDATA%\Grabadora\` |
 | Ajustes y secretos (cifrados con DPAPI, solo tu usuario de Windows los lee) | `%APPDATA%\Grabadora\` |
 
-El audio local se borra solo a los 30 días (configurable), y solo si ya está en Drive.
+El audio local no se borra nunca, salvo que en Ajustes se active «Borrar el audio del ordenador a los N días» (y solo si ya está en Drive).
 
 ## Para desarrollar
 

@@ -21,6 +21,8 @@ public sealed class Ajustes
     public bool PedirTitulo { get; set; } = true;
     /// <summary>Proponer el título con las reuniones de Google Calendar (permiso opcional).</summary>
     public bool UsarCalendario { get; set; } = true;
+    /// <summary>Borrar el audio del ordenador pasados <see cref="DiasRetencion"/> días. Por defecto no se borra nunca.</summary>
+    public bool BorrarAudio { get; set; } = false;
     public int DiasRetencion { get; set; } = 30;
     public string CarpetaDrive { get; set; } = "Reuniones";
     /// <summary>Preparado para más adelante: resumen con la API de Claude.</summary>
