@@ -5,6 +5,12 @@ namespace Grabadora;
 
 internal static class Program
 {
+    /// <summary>Señal con la que una segunda copia pide a la primera que muestre su ventana.</summary>
+    public const string SenalMostrar = @"Local\GrabadoraReuniones.Mostrar";
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int proceso);
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -52,16 +58,30 @@ internal static class Program
         using var mutex = new Mutex(true, @"Local\GrabadoraReuniones", out bool primera);
         if (!primera)
         {
-            MessageBox.Show("La grabadora ya está abierta: búscala en la bandeja, junto al reloj.", "Grabadora",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Ya está abierta: se le pide que enseñe su ventana principal y esta copia termina.
+            AllowSetForegroundWindow(-1 /* ASFW_ANY */);
+            try
+            {
+                using var senal = EventWaitHandle.OpenExisting(SenalMostrar);
+                senal.Set();
+            }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+                MessageBox.Show("La grabadora ya está abierta: búscala junto al reloj.", "Grabadora",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             return 0;
         }
 
+        // Al arrancar con Windows (--inicio) se queda callada junto al reloj; abierta a mano, enseña la ventana.
+        bool mostrarVentana = !args.Contains(Arranque.ArgumentoInicio);
+
         Actualizaciones.AplicarPendiente();
+        try { Arranque.Reparar(); } catch (Exception e) { Registro.Error("No se pudo revisar el arranque con Windows", e); }
         ApplicationConfiguration.Initialize();
         Application.ThreadException += (_, e) => Registro.Error("Error no controlado en la interfaz", e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Registro.Error("Error no controlado", e.ExceptionObject as Exception);
-        Application.Run(new Interfaz.AppBandeja());
+        Application.Run(new Interfaz.AppBandeja(mostrarVentana));
         return 0;
     }
 

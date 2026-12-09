@@ -150,8 +150,9 @@ public sealed class DriveCliente
         public Task<T> GetAsync<T>(string key)
         {
             var d = Leer();
-            if (!d.TryGetValue(key, out var json) && key.EndsWith("-" + Usuario))
-                d.TryGetValue(key[..^Usuario.Length] + UsuarioAntiguo, out json); // token guardado por versiones antiguas
+            // Las primeras versiones guardaban el permiso con otro nombre de usuario.
+            if (!d.TryGetValue(key, out var json) && key.EndsWith(Usuario))
+                d.TryGetValue(key[..^Usuario.Length] + UsuarioAntiguo, out json);
             return Task.FromResult(json is not null ? JsonSerializer.Deserialize<T>(json)! : default!);
         }
 

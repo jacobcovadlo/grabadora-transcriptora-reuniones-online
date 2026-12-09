@@ -19,6 +19,11 @@ public sealed class AppBandeja : ApplicationContext
     private readonly Actualizaciones _actualizaciones = new();
     private readonly System.Windows.Forms.Timer _relojActualizar = new() { Interval = 6 * 60 * 60 * 1000 };
     private VentanaAsistente? _asistente;
+    private VentanaPrincipal? _principal;
+
+    internal bool Grabando => _grabador is not null;
+    internal TimeSpan Duracion => _grabador?.Duracion ?? TimeSpan.Zero;
+    internal bool Procesando => _procesador.Ocupado;
 
     private Grabador? _grabador;
     private Grabacion? _actual;
@@ -27,13 +32,15 @@ public sealed class AppBandeja : ApplicationContext
     private VentanaAjustes? _ventanaAjustes;
     private string _progreso = "";
 
-    public AppBandeja()
+    public AppBandeja(bool mostrarVentana)
     {
         _ui.CreateControl(); // para volver al hilo de la interfaz desde otros hilos
         BaseDatos.Inicializar();
 
         var menu = new ContextMenuStrip();
         _menuGrabar.Click += (_, _) => Alternar();
+        var abrir = new ToolStripMenuItem("Abrir la grabadora", null, (_, _) => MostrarPrincipal()) { Font = new Font(menu.Font, FontStyle.Bold) };
+        menu.Items.Add(abrir);
         menu.Items.Add(_menuGrabar);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Historial…", null, (_, _) => MostrarHistorial());
@@ -64,19 +71,22 @@ public sealed class AppBandeja : ApplicationContext
         ActualizarIcono();
         Registro.Info("Grabadora iniciada");
 
+        EscucharOtraInstancia();
         bool falta = Secretos.ClaveOpenRouter is null || !DriveCliente.EstaConectado;
         if (!_ajustes.AsistenteHecho && (falta || string.IsNullOrWhiteSpace(_ajustes.MiNombre)))
             _ui.BeginInvoke(MostrarAsistente); // primera vez: asistente paso a paso
+        else if (mostrarVentana)
+            _ui.BeginInvoke(MostrarPrincipal); // abierta a mano (icono del escritorio o menú Inicio)
         else if (falta)
             _icono.ShowBalloonTip(8000, "Grabadora de reuniones",
-                "Falta configurar OpenRouter o Google Drive. Haz clic derecho → Asistente de configuración.", ToolTipIcon.Info);
+                "Falta terminar la configuración. Haz clic derecho en este icono → Abrir la grabadora.", ToolTipIcon.Info);
 
         _relojActualizar.Tick += async (_, _) => await BuscarActualizacion();
         _relojActualizar.Start();
         _ = BuscarActualizacion();
     }
 
-    private void Alternar()
+    internal void Alternar()
     {
         if (_grabador is null) Empezar();
         else Parar();
@@ -218,14 +228,46 @@ public sealed class AppBandeja : ApplicationContext
                 $"No se pudo registrar {_ajustes.Atajo} (¿lo usa otra app?). Cámbialo en Ajustes.", ToolTipIcon.Warning);
     }
 
-    private void MostrarHistorial()
+    /// <summary>Abre (o trae al frente) la ventana principal.</summary>
+    internal void MostrarPrincipal()
+    {
+        if (_principal is { IsDisposed: false })
+        {
+            if (_principal.WindowState == FormWindowState.Minimized) _principal.WindowState = FormWindowState.Normal;
+            ShowWindow(_principal.Handle, 1);
+            _principal.Activate();
+            return;
+        }
+        _principal = new VentanaPrincipal(this, _ajustes);
+        _principal.FormClosed += (_, _) => _principal = null;
+        _principal.Show();
+        ShowWindow(_principal.Handle, 1 /* SW_SHOWNORMAL: ver MostrarAsistente */);
+        _principal.Activate();
+    }
+
+    /// <summary>
+    /// Escucha la señal que manda una segunda copia de la app (al abrir el icono del
+    /// escritorio con la grabadora ya en marcha) para mostrar la ventana principal.
+    /// </summary>
+    private void EscucharOtraInstancia()
+    {
+        var senal = new EventWaitHandle(false, EventResetMode.AutoReset, Program.SenalMostrar);
+        var hilo = new Thread(() =>
+        {
+            while (senal.WaitOne())
+                EnUi(MostrarPrincipal);
+        }) { IsBackground = true, Name = "Señal de otra instancia" };
+        hilo.Start();
+    }
+
+    internal void MostrarHistorial()
     {
         if (_historial is { IsDisposed: false }) { _historial.Activate(); return; }
         _historial = new VentanaHistorial(_procesador);
         _historial.Show();
     }
 
-    private void MostrarAsistente()
+    internal void MostrarAsistente()
     {
         if (_asistente is { IsDisposed: false }) { _asistente.Activate(); return; }
         var asistente = new VentanaAsistente(_ajustes);
@@ -257,7 +299,7 @@ public sealed class AppBandeja : ApplicationContext
                 $"La versión {version} se instalará sola la próxima vez que se abra la grabadora.", ToolTipIcon.Info);
     }
 
-    private void MostrarAjustes()
+    internal void MostrarAjustes()
     {
         if (_ventanaAjustes is { IsDisposed: false }) { _ventanaAjustes.Activate(); return; }
         _ventanaAjustes = new VentanaAjustes(_ajustes);
