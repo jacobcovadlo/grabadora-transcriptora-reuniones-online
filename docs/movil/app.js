@@ -602,6 +602,12 @@ document.addEventListener('visibilitychange', async () => {
         segundos: trozos.reduce((s, t) => s + t.segundos, 0), fin: g.fin || new Date(+new Date(g.inicio) + trozos.reduce((s, t) => s + t.segundos, 0) * 1000).toISOString() });
       await guardarGrabacion(g);
     }
+  // Pide al navegador que no borre los datos de la página (ajustes, clave y audio) para liberar espacio.
+  navigator.storage?.persist?.().catch(() => {});
+  // En iPhone, la página abierta en Safari y la añadida a la pantalla de inicio guardan sus datos por separado.
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (iphone && !instalada) $('avisoIphone').classList.remove('oculto');
   mostrar(ajustes.hecho ? 'app' : 'config');
   if (ajustes.hecho) {
     await pintarHistorial();
