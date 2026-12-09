@@ -40,7 +40,7 @@ if ($LASTEXITCODE) { throw 'Falló el empaquetado' }
 # 4. Publicar en GitHub Releases.
 if ($Subir) {
     vpk upload github --repoUrl $repo -o $releases --publish --releaseName "Versión $Version" --tag "v$Version" `
-        --token (gh auth token)
+        --token (gh auth token --user jacobcovadlo)
     if ($LASTEXITCODE) { throw 'Falló la subida a GitHub' }
     "Publicada la versión $Version en $repo/releases"
 } else {
