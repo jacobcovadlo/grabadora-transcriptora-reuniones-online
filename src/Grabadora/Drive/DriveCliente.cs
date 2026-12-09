@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Google.Apis.Auth.OAuth2;
+using Google.Apis.Auth.OAuth2.Flows;
 using Google.Apis.Drive.v3;
 using Google.Apis.Services;
 using Google.Apis.Util.Store;
@@ -21,10 +22,12 @@ public sealed class DriveCliente
     private const string RecursoCliente = "google_client.json";
     private const string TipoDoc = "application/vnd.google-apps.document";
     private const string TipoCarpeta = "application/vnd.google-apps.folder";
-    private static readonly string[] Ambitos = [DriveService.Scope.DriveFile];
+    /// <summary>Permiso opcional para leer el calendario y proponer el título de la reunión.</summary>
+    public static readonly string AmbitoCalendario = Google.Apis.Calendar.v3.CalendarService.Scope.CalendarEventsReadonly;
 
     private readonly Ajustes _ajustes;
     private DriveService? _servicio;
+    private UserCredential? _credencial;
 
     public DriveCliente(Ajustes ajustes) => _ajustes = ajustes;
 
@@ -35,6 +38,8 @@ public sealed class DriveCliente
     public static bool TieneCliente => File.Exists(Rutas.ClienteGoogle) ||
         typeof(DriveCliente).Assembly.GetManifestResourceInfo(RecursoCliente) is not null;
     public static bool EstaConectado => File.Exists(Rutas.TokenGoogle);
+    /// <summary>Si el permiso guardado incluye leer el calendario.</summary>
+    public static bool TieneCalendario => EstaConectado && AlmacenTokenCifrado.Contiene(AmbitoCalendario);
 
     private static Stream? AbrirClienteIncluido() =>
         typeof(DriveCliente).Assembly.GetManifestResourceStream(RecursoCliente);
@@ -48,22 +53,54 @@ public sealed class DriveCliente
         return (await about.ExecuteAsync(ct)).User?.EmailAddress;
     }
 
-    /// <summary>Abre el navegador para autorizar (solo la primera vez) y devuelve el servicio.</summary>
-    public async Task<DriveService> ConectarAsync(CancellationToken ct)
+    /// <summary>Reuniones de Google Calendar cercanas a este momento (vacío si no hay permiso o falla).</summary>
+    public async Task<List<Reunion>> ReunionesCercanasAsync(CancellationToken ct)
     {
-        if (_servicio is not null) return _servicio;
+        // Nunca se abre el navegador desde aquí: solo con un permiso ya guardado.
+        if (!_ajustes.UsarCalendario || !TieneCalendario) return [];
+        try
+        {
+            await ConectarAsync(ct);
+            return await Calendario.CercanasAsync(_credencial!, DateTime.Now, ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            Registro.Error("No se pudo leer el calendario", e);
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// Abre el navegador para autorizar (solo la primera vez) y devuelve el servicio.
+    /// Con <paramref name="pedirDeNuevo"/> se vuelve a pedir el permiso aunque ya haya uno
+    /// (para cambiar de cuenta o añadir el calendario); el anterior se conserva si se cancela.
+    /// </summary>
+    public async Task<DriveService> ConectarAsync(CancellationToken ct, bool pedirDeNuevo = false)
+    {
+        if (_servicio is not null && !pedirDeNuevo) return _servicio;
 
         GoogleClientSecrets secretos;
         await using (var f = File.Exists(Rutas.ClienteGoogle) ? File.OpenRead(Rutas.ClienteGoogle) : AbrirClienteIncluido()
                      ?? throw new InvalidOperationException("Esta copia de la app no trae la conexión con Google. Descarga la versión oficial."))
             secretos = await GoogleClientSecrets.FromStreamAsync(f, ct);
 
-        var credencial = await GoogleWebAuthorizationBroker.AuthorizeAsync(
-            secretos.Secrets, Ambitos, Usuario, ct, new AlmacenTokenCifrado());
+        string[] ambitos = _ajustes.UsarCalendario
+            ? [DriveService.Scope.DriveFile, AmbitoCalendario]
+            : [DriveService.Scope.DriveFile];
+        var flujo = new GoogleAuthorizationCodeFlow(new GoogleAuthorizationCodeFlow.Initializer
+        {
+            ClientSecrets = secretos.Secrets,
+            Scopes = ambitos,
+            DataStore = new AlmacenTokenCifrado(ignorarGuardado: pedirDeNuevo),
+            // Al volver a pedirlo: elegir cuenta y que Google entregue un permiso nuevo completo.
+            Prompt = pedirDeNuevo ? "select_account consent" : null,
+        });
+        _credencial = await new AuthorizationCodeInstalledApp(flujo, new LocalServerCodeReceiver())
+            .AuthorizeAsync(Usuario, ct);
 
         _servicio = new DriveService(new BaseClientService.Initializer
         {
-            HttpClientInitializer = credencial,
+            HttpClientInitializer = _credencial,
             ApplicationName = "Grabadora de reuniones",
         });
         return _servicio;
@@ -140,15 +177,19 @@ public sealed class DriveCliente
     }
 
     /// <summary>Guarda el token de Google cifrado con DPAPI en vez de en texto plano.</summary>
-    private sealed class AlmacenTokenCifrado : IDataStore
+    /// <param name="ignorarGuardado">Hace como si no hubiera permiso guardado, para volver a pedirlo.</param>
+    private sealed class AlmacenTokenCifrado(bool ignorarGuardado = false) : IDataStore
     {
         private static readonly SemaphoreSlim Cerrojo = new(1, 1);
+
+        public static bool Contiene(string ambito) => Leer().Values.Any(v => v.Contains(ambito));
 
         public async Task StoreAsync<T>(string key, T value) => await Cambiar(d => d[key] = JsonSerializer.Serialize(value));
         public async Task DeleteAsync<T>(string key) => await Cambiar(d => d.Remove(key));
 
         public Task<T> GetAsync<T>(string key)
         {
+            if (ignorarGuardado) return Task.FromResult(default(T)!);
             var d = Leer();
             // Las primeras versiones guardaban el permiso con otro nombre de usuario.
             if (!d.TryGetValue(key, out var json) && key.EndsWith(Usuario))

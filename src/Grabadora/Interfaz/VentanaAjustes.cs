@@ -26,6 +26,7 @@ public sealed class VentanaAjustes : Form
     private readonly NumericUpDown _dias = new() { Minimum = 1, Maximum = 3650, Width = 80 };
     private readonly CheckBox _consentimiento = new() { Text = "Recordarme que avise de que grabo", AutoSize = true };
     private readonly CheckBox _titulo = new() { Text = "Pedir título al empezar", AutoSize = true };
+    private readonly CheckBox _calendario = new() { Text = "Proponer el título con mi Google Calendar", AutoSize = true };
     private readonly CheckBox _arranque = new() { Text = "Arrancar con Windows", AutoSize = true };
     private readonly Label _estadoGoogle = new() { AutoSize = true, MaximumSize = new Size(330, 0) };
     private readonly List<(string Id, string Nombre)> _microfonos;
@@ -61,9 +62,11 @@ public sealed class VentanaAjustes : Form
         _dias.Value = Math.Clamp(ajustes.DiasRetencion, 1, 3650);
         _consentimiento.Checked = ajustes.AvisoConsentimiento;
         _titulo.Checked = ajustes.PedirTitulo;
+        _calendario.Checked = ajustes.UsarCalendario;
         _arranque.Checked = Arranque.Activado;
 
         var conectar = new Button { Text = "Conectar Google", AutoSize = true };
+        _calendario.CheckedChanged += (_, _) => ActualizarGoogle();
         conectar.Click += async (_, _) => await ConectarGoogle(conectar);
         var desconectar = new Button { Text = "Desconectar", AutoSize = true };
         desconectar.Click += async (_, _) => { await DriveCliente.DesconectarAsync(); ActualizarGoogle(); };
@@ -88,7 +91,7 @@ public sealed class VentanaAjustes : Form
         var google = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         var botonesGoogle = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         botonesGoogle.Controls.AddRange([conectar, desconectar]);
-        google.Controls.AddRange([_estadoGoogle, botonesGoogle]);
+        google.Controls.AddRange([_calendario, _estadoGoogle, botonesGoogle]);
         Fila("Google Drive", google);
 
         var guardar = new Button { Text = "Guardar", AutoSize = true };
@@ -108,9 +111,11 @@ public sealed class VentanaAjustes : Form
     {
         _estadoGoogle.Text = !DriveCliente.TieneCliente
             ? "Esta copia de la app no trae la conexión con Google."
-            : DriveCliente.EstaConectado
-                ? $"Conectado. Los Docs van a «{_ajustes.CarpetaDrive}/AAAA/MM»."
-                : "Sin conectar. Pulsa «Conectar Google».";
+            : !DriveCliente.EstaConectado
+                ? "Sin conectar. Pulsa «Conectar Google»."
+                : _calendario.Checked && !DriveCliente.TieneCalendario
+                    ? "Drive conectado, pero falta el permiso del calendario: pulsa «Conectar Google» y marca su casilla."
+                    : $"Conectado{(_calendario.Checked ? " (Drive y calendario)" : "")}. Los Docs van a «{_ajustes.CarpetaDrive}/AAAA/MM».";
     }
 
     private async Task ConectarGoogle(Button boton)
@@ -120,7 +125,8 @@ public sealed class VentanaAjustes : Form
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-            await new DriveCliente(_ajustes).ConectarAsync(cts.Token);
+            _ajustes.UsarCalendario = _calendario.Checked; // para pedir (o no) el permiso del calendario
+            await new DriveCliente(_ajustes).ConectarAsync(cts.Token, pedirDeNuevo: true);
         }
         catch (Exception e)
         {
@@ -155,6 +161,7 @@ public sealed class VentanaAjustes : Form
         _ajustes.DiasRetencion = (int)_dias.Value;
         _ajustes.AvisoConsentimiento = _consentimiento.Checked;
         _ajustes.PedirTitulo = _titulo.Checked;
+        _ajustes.UsarCalendario = _calendario.Checked;
         _ajustes.Guardar();
 
         if (!string.IsNullOrWhiteSpace(_clave.Text))

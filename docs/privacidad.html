@@ -27,6 +27,7 @@
   <li>La app funciona en tu ordenador. <b>Nosotros no tenemos servidores que reciban tus grabaciones, tus transcripciones ni tus datos.</b></li>
   <li>El audio solo sale de tu ordenador hacia OpenRouter, con tu propia clave, para convertirlo en texto.</li>
   <li>El texto se guarda en tu propio Google Drive. La app solo puede ver los archivos que crea ella.</li>
+  <li>Si lo activas, la app lee tu Google Calendar (sin cambiarlo) solo para proponerte el título de la reunión que grabas.</li>
 </ul>
 
 <h2>1. Datos que se guardan en tu ordenador</h2>
@@ -40,9 +41,14 @@
 <h2>2. OpenRouter (transcripción)</h2>
 <p>Para transcribir, la app envía los tramos con voz del audio a <a href="https://openrouter.ai">OpenRouter</a> usando la clave de tu propia cuenta. En cada petición la app exige proveedores que no conserven los datos y que no los usen para entrenar modelos (opciones «zero data retention» y «data collection: deny» de OpenRouter). El tratamiento por parte de OpenRouter se rige por su <a href="https://openrouter.ai/privacy">política de privacidad</a>. El autor de la app no recibe ni ve ese audio ni el texto resultante.</p>
 
-<h2>3. Google Drive (uso de datos de usuario de Google)</h2>
-<p>Al pulsar «Conectar con Google», la app te pide un único permiso: <b><code>drive.file</code></b>, que solo le deja <b>ver, crear y modificar los archivos de Drive que ella misma crea</b>. No puede ver, leer ni cambiar el resto de tus archivos.</p>
-<p>Con ese permiso la app:</p>
+<h2>3. Google Drive y Google Calendar (uso de datos de usuario de Google)</h2>
+<p>Al pulsar «Conectar con Google», la app te pide estos permisos:</p>
+<ul>
+  <li><b><code>drive.file</code></b> (siempre): solo le deja <b>ver, crear y modificar los archivos de Drive que ella misma crea</b>. No puede ver, leer ni cambiar el resto de tus archivos.</li>
+  <li><b><code>calendar.events.readonly</code></b> (opcional, solo si dejas marcada la casilla «Usar también mi Google Calendar»): permite <b>leer</b> tus eventos, nunca crearlos, cambiarlos ni borrarlos.</li>
+</ul>
+<p>Con el permiso del calendario, <b>solo en el momento en que empiezas a grabar</b>, la app consulta los eventos de tu calendario principal desde 3 horas antes hasta 3 horas después, y te enseña su hora y su título en la ventanita de la grabación para que elijas a qué reunión corresponde. Solo se usa el título que eliges, como nombre del Google Doc. No se guarda ningún otro dato de tus eventos (ni participantes, ni descripciones, ni enlaces) y nada de ello sale de tu ordenador, salvo ese título dentro de tu propio Drive.</p>
+<p>Con el permiso de Drive la app:</p>
 <ul>
   <li>crea en tu Drive la carpeta «Reuniones» y sus subcarpetas por año y mes;</li>
   <li>crea un Google Doc con la transcripción de cada reunión que grabas;</li>

@@ -36,6 +36,11 @@ public sealed class VentanaAsistente : Form
     // Paso 3
     private readonly Button _conectar = new() { Text = "Conectar con Google", AutoSize = true, MinimumSize = new Size(200, 34) };
     private readonly Label _estadoGoogle = Texto("");
+    private readonly CheckBox _calendario = new()
+    {
+        Text = "Usar también mi Google Calendar (recomendado)",
+        AutoSize = true, Checked = true,
+    };
     // Paso 4
     private readonly ComboBox _micro = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360 };
     private readonly ComboBox _idioma = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360 };
@@ -57,7 +62,7 @@ public sealed class VentanaAsistente : Form
 
         _paginas.Add(("Bienvenido", PaginaBienvenida(), () => _nombre.Text.Trim().Length > 0));
         _paginas.Add(("Transcripción con OpenRouter", PaginaOpenRouter(), () => _claveValida));
-        _paginas.Add(("Guardar en Google Drive", PaginaGoogle(), () => DriveCliente.EstaConectado));
+        _paginas.Add(("Conectar tu Google: Drive y Calendar", PaginaGoogle(), () => DriveCliente.EstaConectado));
         _paginas.Add(("Últimos detalles", PaginaFinal(), () => true));
 
         _paso.Location = new Point(24, 16);
@@ -125,13 +130,19 @@ public sealed class VentanaAsistente : Form
         if (DriveCliente.EstaConectado)
             Estado(_estadoGoogle, "Google ya está conectado. Puedes seguir.", Verde);
 
+        _calendario.Checked = _ajustes.UsarCalendario;
+        _calendario.CheckedChanged += (_, _) => { _ajustes.UsarCalendario = _calendario.Checked; _ajustes.Guardar(); };
+
         return Columna(
-            Texto("Cada transcripción se guarda como un Google Doc en tu Drive, dentro de la carpeta «Reuniones», ordenada por año y mes."),
+            Texto("Cada transcripción se guarda como un Google Doc en tu Drive, dentro de la carpeta «Reuniones», ordenada por año y mes. " +
+                  "La app solo puede ver y modificar los documentos que crea ella, no el resto de tu Drive."),
+            _calendario,
+            Texto("Con el calendario, al grabar verás tus reuniones de ese momento y el título se pondrá solo. La app solo lee tus citas; nunca las cambia."),
             Texto("Al pulsar el botón se abre tu navegador:\n" +
                   "  1.  Elige tu cuenta de Google.\n" +
-                  "  2.  Pulsa «Continuar» para dar permiso.\n" +
-                  "  3.  Cuando veas que ya puedes cerrar la pestaña, vuelve aquí."),
-            Texto("La app solo puede ver y modificar los documentos que crea ella. No tiene acceso al resto de tu Drive."),
+                  "  2.  Si sale «Google no ha verificado esta app», pulsa «Configuración avanzada» y después «Ir a Grabadora…».\n" +
+                  "  3.  Marca las casillas de permiso y pulsa «Continuar».\n" +
+                  "  4.  Cuando veas que ya puedes cerrar la pestaña, vuelve aquí."),
             Espacio(4),
             _conectar,
             _estadoGoogle);
@@ -182,8 +193,14 @@ public sealed class VentanaAsistente : Form
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             var cliente = new DriveCliente(_ajustes);
+            await cliente.ConectarAsync(cts.Token, pedirDeNuevo: true);
             var correo = await cliente.CorreoAsync(cts.Token);
-            Estado(_estadoGoogle, $"Conectado como {correo ?? "tu cuenta de Google"}.", Verde);
+            var texto = $"Conectado como {correo ?? "tu cuenta de Google"}.";
+            if (_ajustes.UsarCalendario)
+                texto += DriveCliente.TieneCalendario
+                    ? " El calendario también."
+                    : " El calendario no (no se marcó su casilla en Google); el título lo pondrás tú.";
+            Estado(_estadoGoogle, texto, Verde);
         }
         catch (Exception e)
         {

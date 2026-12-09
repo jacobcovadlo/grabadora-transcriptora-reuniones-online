@@ -5,6 +5,17 @@ namespace Grabadora;
 
 internal static class Program
 {
+    private static List<Drive.Reunion> EjemploReuniones()
+    {
+        var h = DateTime.Today.AddHours(DateTime.Now.Hour);
+        return
+        [
+            new("Comité de inversión — Calle Mayor 12", h, h.AddHours(1), true),
+            new("Llamada con Jaime (Savills)", h.AddHours(1), h.AddHours(1.5), false),
+            new("Revisión semanal de equipo", h.AddHours(-1), h.AddMinutes(-15), false),
+        ];
+    }
+
     /// <summary>Señal con la que una segunda copia pide a la primera que muestre su ventana.</summary>
     public const string SenalMostrar = @"Local\GrabadoraReuniones.Mostrar";
 
@@ -26,7 +37,7 @@ internal static class Program
         if (args.Length >= 1 && args[0] == "--conectar-google")
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
-            new Drive.DriveCliente(Ajustes.Cargar()).ConectarAsync(cts.Token).GetAwaiter().GetResult();
+            new Drive.DriveCliente(Ajustes.Cargar()).ConectarAsync(cts.Token, pedirDeNuevo: true).GetAwaiter().GetResult();
             Console.WriteLine("Google conectado.");
             return 0;
         }
@@ -37,7 +48,7 @@ internal static class Program
             Cola.BaseDatos.Inicializar();
             using var p = new Cola.Procesador(Ajustes.Cargar());
             Form[] ventanas = [new Interfaz.VentanaAjustes(Ajustes.Cargar()), new Interfaz.VentanaHistorial(p),
-                new Interfaz.VentanaTitulo(true)];
+                new Interfaz.VentanaTitulo(true, Task.FromResult(EjemploReuniones()))];
             foreach (var v in ventanas) Capturar(v, args[1], v.GetType().Name);
 
             // El asistente, página a página (los botones Siguiente se pulsan por código).
@@ -45,6 +56,14 @@ internal static class Program
             for (int i = 0; i < 4; i++)
                 Capturar(asistente, args[1], $"Asistente{i + 1}", cerrar: false, pagina: i);
             asistente.Close();
+            return 0;
+        }
+
+        if (args.Length >= 1 && args[0] == "--prueba-calendario")
+        {
+            var reuniones = new Drive.DriveCliente(Ajustes.Cargar()).ReunionesCercanasAsync(CancellationToken.None).GetAwaiter().GetResult();
+            Console.WriteLine($"Calendario conectado: {Drive.DriveCliente.TieneCalendario}. Reuniones cercanas: {reuniones.Count}");
+            foreach (var r in reuniones) Console.WriteLine($"  {(r.Probable ? "*" : " ")} {r}");
             return 0;
         }
 

@@ -14,6 +14,8 @@ public sealed class AppBandeja : ApplicationContext
     private readonly ToolStripMenuItem _menuGrabar = new();
     private readonly AtajoGlobal _atajo = new();
     private readonly Procesador _procesador;
+    /// <summary>Conexión con Google para leer el calendario al empezar a grabar.</summary>
+    private readonly DriveCliente _google;
     private readonly System.Windows.Forms.Timer _reloj = new() { Interval = 1000 };
     private readonly Control _ui = new();
     private readonly Actualizaciones _actualizaciones = new();
@@ -58,6 +60,7 @@ public sealed class AppBandeja : ApplicationContext
         AplicarAtajo(avisarSiFalla: true);
 
         _procesador = new Procesador(_ajustes);
+        _google = new DriveCliente(_ajustes);
         _procesador.Cambio += () => EnUi(ActualizarIcono);
         _procesador.Progreso += p => EnUi(() => { _progreso = p; ActualizarIcono(); });
         _procesador.Aviso += (titulo, texto, error) => EnUi(() =>
@@ -125,15 +128,32 @@ public sealed class AppBandeja : ApplicationContext
         Registro.Info($"Grabación {id} iniciada (micro «{g.Microfono}», sistema «{g.Sistema}»)");
         ActualizarIcono();
 
+        var reuniones = _ajustes.UsarCalendario && DriveCliente.TieneCalendario
+            ? _google.ReunionesCercanasAsync(CancellationToken.None)
+            : null;
+        if (!_ajustes.PedirTitulo && reuniones is not null)
+            _ = TituloDelCalendario(g, reuniones);
+
         if (_ajustes.PedirTitulo)
         {
-            _ventanaTitulo = new VentanaTitulo(_ajustes.AvisoConsentimiento);
+            _ventanaTitulo = new VentanaTitulo(_ajustes.AvisoConsentimiento, reuniones);
             _ventanaTitulo.Aceptado += GuardarTitulo;
             _ventanaTitulo.FormClosed += (_, _) => _ventanaTitulo = null;
             _ventanaTitulo.Show();
         }
         else if (_ajustes.AvisoConsentimiento)
             _icono.ShowBalloonTip(4000, "Grabando", "Recuerda avisar de que estás grabando.", ToolTipIcon.Info);
+    }
+
+    /// <summary>Sin ventanita de título: se pone sola la reunión que está en curso, si la hay.</summary>
+    private async Task TituloDelCalendario(Grabacion g, Task<List<Reunion>> reuniones)
+    {
+        var lista = await reuniones;
+        if (lista is [{ Probable: true } r, ..] && string.IsNullOrEmpty(g.Titulo))
+        {
+            g.Titulo = r.Titulo;
+            if (ReferenceEquals(_actual, g)) BaseDatos.Guardar(g);
+        }
     }
 
     private void GuardarTitulo(string titulo)

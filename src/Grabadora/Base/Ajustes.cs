@@ -19,6 +19,8 @@ public sealed class Ajustes
     public string Atajo { get; set; } = "Ctrl+Alt+R";
     public bool AvisoConsentimiento { get; set; } = true;
     public bool PedirTitulo { get; set; } = true;
+    /// <summary>Proponer el título con las reuniones de Google Calendar (permiso opcional).</summary>
+    public bool UsarCalendario { get; set; } = true;
     public int DiasRetencion { get; set; } = 30;
     public string CarpetaDrive { get; set; } = "Reuniones";
     /// <summary>Preparado para más adelante: resumen con la API de Claude.</summary>
