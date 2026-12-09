@@ -11,7 +11,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot -Parent
-$repo = 'https://github.com/Lattzy/grabadora-transcriptora-reuniones-online'
+$repo = 'https://github.com/jacobcovadlo/grabadora-transcriptora-reuniones-online'
 $publicado = Join-Path $raiz 'dist\publicado'
 $releases = Join-Path $raiz 'Releases'
 
@@ -33,7 +33,7 @@ if ($Subir) {
 # 3. Empaquetar: Setup.exe + paquetes de actualización.
 vpk pack --packId GrabadoraReuniones --packVersion $Version --packDir $publicado `
     --mainExe Grabadora.exe --packTitle 'Grabadora transcriptora reuniones online' `
-    --packAuthors 'Lattzy' --icon (Join-Path $raiz 'src\Grabadora\icono.ico') `
+    --packAuthors 'Jacob Covadlo' --icon (Join-Path $raiz 'src\Grabadora\icono.ico') `
     --shortcuts 'Desktop,StartMenuRoot' -o $releases
 if ($LASTEXITCODE) { throw 'Falló el empaquetado' }
 

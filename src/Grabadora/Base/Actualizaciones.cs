@@ -10,8 +10,8 @@ namespace Grabadora.Base;
 /// </summary>
 public sealed class Actualizaciones
 {
-    public const string Repositorio = "https://github.com/Lattzy/grabadora-transcriptora-reuniones-online";
-    public const string Web = "https://lattzy.github.io/grabadora-transcriptora-reuniones-online/";
+    public const string Repositorio = "https://github.com/jacobcovadlo/grabadora-transcriptora-reuniones-online";
+    public const string Web = "https://jacobcovadlo.github.io/grabadora-transcriptora-reuniones-online/";
 
     private readonly UpdateManager _gestor = new(new GithubSource(Repositorio, null, false));
     private UpdateInfo? _descargada;

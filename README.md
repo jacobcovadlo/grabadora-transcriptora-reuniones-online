@@ -2,15 +2,15 @@
 
 App para Windows que graba tus reuniones online (Teams, Zoom, Meet o cualquier llamada) desde el ordenador, las transcribe con [OpenRouter](https://openrouter.ai) y guarda cada una como un Google Doc en tu Drive, en `Reuniones/AAAA/MM/`.
 
-**Descarga e instrucciones:** https://lattzy.github.io/grabadora-transcriptora-reuniones-online/
+**Descarga e instrucciones:** https://jacobcovadlo.github.io/grabadora-transcriptora-reuniones-online/
 
 - **Canal izquierdo = tu micrófono → tu nombre.** **Canal derecho = sonido del PC → «Otros».**
 - Cada persona usa su propia cuenta de OpenRouter (unos 0,05 $ por hora de reunión con Whisper large-v3) y su propio Google Drive (Gmail o de empresa).
-- Sin servidor: todo pasa en el ordenador de cada persona. [Política de privacidad](https://lattzy.github.io/grabadora-transcriptora-reuniones-online/privacidad.html).
+- Sin servidor: todo pasa en el ordenador de cada persona. [Política de privacidad](https://jacobcovadlo.github.io/grabadora-transcriptora-reuniones-online/privacidad.html).
 
 ## Usarla
 
-1. Descarga `GrabadoraReuniones-win-Setup.exe` desde la [última versión](https://github.com/Lattzy/grabadora-transcriptora-reuniones-online/releases/latest) y ábrelo. Si Windows avisa con «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (la app aún no tiene firma digital).
+1. Descarga `GrabadoraReuniones-win-Setup.exe` desde la [última versión](https://github.com/jacobcovadlo/grabadora-transcriptora-reuniones-online/releases/latest) y ábrelo. Si Windows avisa con «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (la app aún no tiene firma digital).
 2. Se abre el **asistente de configuración**: tu nombre, tu clave de OpenRouter (te lleva a crearla y la comprueba), conectar con Google y elegir micrófono.
 3. Para grabar: `Ctrl+Alt+R` o clic en el micrófono junto al reloj, al empezar y al terminar.
 
@@ -48,7 +48,7 @@ El audio local se borra solo a los 30 días (configurable), y solo si ya está e
   .\tools\publicar.ps1 -Version 1.0.1 -Subir
   ```
 
-  Sin `-Subir` solo crea el instalador en `Releases\` para probarlo. Con `-Subir` necesita `gh` con sesión en una cuenta que pueda publicar en `Lattzy/grabadora-transcriptora-reuniones-online`.
+  Sin `-Subir` solo crea el instalador en `Releases\` para probarlo. Con `-Subir` necesita `gh` con sesión en una cuenta que pueda publicar en `jacobcovadlo/grabadora-transcriptora-reuniones-online`.
 - La web (`docs/`) se publica con GitHub Pages desde la rama `main`, carpeta `/docs`.
 - Modos de prueba sin interfaz: `Grabadora.exe --prueba-grabar 20 <carpeta>`, `--prueba-transcribir <carpeta>`, `--prueba-documento <carpeta> "título"`, `--prueba-ventanas <carpeta>` (guarda capturas de todas las ventanas, asistente incluido).
 
