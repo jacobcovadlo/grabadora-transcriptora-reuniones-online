@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- WasapiCapture está marcado obsoleto en NAudio 3 pero sigue siendo la vía probada para micro + loopback. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <Product>Grabadora transcriptora reuniones online</Product>
+    <AssemblyTitle>Grabadora transcriptora reuniones online</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>icono.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.Drive.v3" Version="1.79.0.4344" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="NAudio" Version="3.3.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <!-- Cliente OAuth de Google de la app. Está fuera del repositorio (carpeta privado/, en .gitignore)
+       y se mete dentro del .exe al compilar. Sin él la app compila igual, pero no puede conectar con Google. -->
+  <ItemGroup Condition="Exists('..\..\privado\google_client.json')">
+    <EmbeddedResource Include="..\..\privado\google_client.json" LogicalName="google_client.json" />
+  </ItemGroup>
+
+</Project>

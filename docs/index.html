@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grabadora transcriptora reuniones online</title>
+<meta name="description" content="Graba tus reuniones de Teams, Zoom o Meet desde Windows, transcríbelas y guárdalas como Google Docs en tu Drive.">
+<link rel="icon" href="icono.png">
+<style>
+  :root { --azul:#2563eb; --azul-osc:#1e40af; --texto:#1f2937; --suave:#6b7280; --fondo:#f8fafc; --borde:#e5e7eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, sans-serif; color:var(--texto); line-height:1.6; background:#fff; }
+  .ancho { max-width:860px; margin:0 auto; padding:0 24px; }
+  header { background:linear-gradient(160deg,#eff6ff,#fff 60%); border-bottom:1px solid var(--borde); padding:56px 0 48px; }
+  .marca { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  .marca img { width:52px; height:52px; }
+  .marca span { font-weight:600; color:var(--suave); }
+  h1 { font-size:2.3rem; line-height:1.2; margin:0 0 14px; }
+  .lema { font-size:1.15rem; color:#374151; margin:0 0 28px; max-width:640px; }
+  .boton { display:inline-block; background:var(--azul); color:#fff; text-decoration:none; font-weight:600; padding:14px 26px; border-radius:10px; font-size:1.05rem; }
+  .boton:hover { background:var(--azul-osc); }
+  .nota { color:var(--suave); font-size:.92rem; margin-top:12px; }
+  section { padding:44px 0; border-bottom:1px solid var(--borde); }
+  h2 { font-size:1.5rem; margin:0 0 18px; }
+  .tarjetas { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+  .tarjeta { background:var(--fondo); border:1px solid var(--borde); border-radius:12px; padding:18px 20px; }
+  .tarjeta b { display:block; margin-bottom:4px; }
+  ol.pasos { counter-reset:p; list-style:none; padding:0; margin:0; }
+  ol.pasos > li { counter-increment:p; position:relative; padding:0 0 18px 48px; }
+  ol.pasos > li::before { content:counter(p); position:absolute; left:0; top:0; width:32px; height:32px; border-radius:50%; background:var(--azul); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .aviso { background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:16px 20px; }
+  details { border:1px solid var(--borde); border-radius:10px; padding:12px 18px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  kbd { background:#f3f4f6; border:1px solid #d1d5db; border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-size:.9em; }
+  footer { padding:28px 0 40px; color:var(--suave); font-size:.92rem; }
+  footer a { color:var(--suave); }
+  a { color:var(--azul); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ancho">
+    <div class="marca"><img src="icono.png" alt=""><span>Para Windows 10 y 11</span></div>
+    <h1>Grabadora transcriptora reuniones online</h1>
+    <p class="lema">Graba tus reuniones de Teams, Zoom, Google Meet o cualquier llamada desde el ordenador. Al terminar, tienes la transcripción como un Google Doc en tu Drive, lista para buscar o para preguntarle a una IA.</p>
+    <a class="boton" href="https://github.com/Lattzy/grabadora-transcriptora-reuniones-online/releases/latest/download/GrabadoraReuniones-win-Setup.exe">Descargar para Windows</a>
+    <p class="nota">Gratis. Solo pagas la transcripción, directamente a OpenRouter: unos 0,05 $ por hora de reunión.</p>
+  </div>
+</header>
+
+<section>
+  <div class="ancho">
+    <h2>Qué hace</h2>
+    <div class="tarjetas">
+      <div class="tarjeta"><b>Graba las dos partes</b>Tu micrófono y el sonido del ordenador (lo que dicen los demás), en cualquier app de videollamadas.</div>
+      <div class="tarjeta"><b>Separa quién habla</b>En el texto apareces con tu nombre, y el resto de participantes como «Otros», con la hora de cada frase.</div>
+      <div class="tarjeta"><b>Lo guarda en tu Drive</b>Cada reunión es un Google Doc en la carpeta «Reuniones», ordenada por año y mes.</div>
+      <div class="tarjeta"><b>No pierde nada</b>Si se corta internet o se apaga el PC, lo grabado se conserva y se envía en cuanto se puede.</div>
+    </div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="ancho">
+    <h2>Instalación y configuración (5 minutos)</h2>
+    <ol class="pasos">
+      <li><b>Descarga e instala.</b> Pulsa <a href="https://github.com/Lattzy/grabadora-transcriptora-reuniones-online/releases/latest/download/GrabadoraReuniones-win-Setup.exe">Descargar para Windows</a> y abre el archivo <i>GrabadoraReuniones-win-Setup.exe</i>. No pide permisos de administrador.
+        <div class="aviso" style="margin-top:10px">Si Windows muestra <b>«Windows protegió su PC»</b>, pulsa <b>«Más información»</b> y después <b>«Ejecutar de todas formas»</b>. Sale porque la app es nueva y aún no tiene firma digital de pago; no es un virus.</div>
+      </li>
+      <li><b>Sigue el asistente.</b> Al terminar de instalar se abre solo y te guía paso a paso:
+        <ul>
+          <li>Tu nombre, para las transcripciones.</li>
+          <li>Tu clave de <a href="https://openrouter.ai">OpenRouter</a>: el asistente te lleva a crear la cuenta, añadir saldo (con 5 $ hay para unas 100 horas) y copiar la clave.</li>
+          <li>Tu cuenta de Google (Gmail o de empresa): pulsas «Conectar con Google» y das permiso en el navegador.</li>
+          <li>Tu micrófono y el idioma de las reuniones.</li>
+        </ul>
+      </li>
+      <li><b>Graba.</b> Pulsa <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> (o haz clic en el micrófono junto al reloj) al empezar la reunión, y otra vez al terminar. Unos minutos después tendrás el Doc en tu Drive.</li>
+    </ol>
+    <p>La app se actualiza sola cuando hay versión nueva.</p>
+  </div>
+</section>
+
+<section>
+  <div class="ancho">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Cuánto cuesta?</summary><p>La app es gratis. La transcripción la hace OpenRouter con tu propia cuenta y la pagas tú directamente: con el modelo por defecto (Whisper large-v3) son unos 0,05 $ por hora de reunión. Nosotros no cobramos nada ni vemos tus pagos.</p></details>
+    <details><summary>¿Qué puede ver la app de mi Google Drive?</summary><p>Solo los documentos y carpetas que crea ella. Google le da el permiso mínimo («ver, editar, crear y eliminar solo los archivos de Drive que uses con esta app»), así que no puede leer el resto de tu Drive.</p></details>
+    <details><summary>¿Dónde van mis grabaciones?</summary><p>El audio se guarda en tu ordenador y se borra a los 30 días (se puede cambiar). Para transcribirlo, se envía a OpenRouter con tu clave, pidiendo proveedores que no guardan el audio ni lo usan para entrenar. El texto va a tu Google Drive. A nosotros no nos llega nada. Detalles en la <a href="privacidad.html">política de privacidad</a>.</p></details>
+    <details><summary>¿Tengo que avisar de que grabo?</summary><p>Sí. Avisa siempre a los participantes antes de grabar. La app te lo recuerda cada vez que empiezas.</p></details>
+    <details><summary>¿Funciona con cascos?</summary><p>Sí, y es lo ideal. Sin cascos también funciona: la app detecta y quita el eco de los altavoces que entra por tu micrófono.</p></details>
+    <details><summary>¿Y en Mac o en el móvil?</summary><p>Por ahora solo hay versión para Windows 10 y 11.</p></details>
+    <details><summary>¿Cómo la desinstalo?</summary><p>Desde Configuración de Windows → Aplicaciones → «Grabadora transcriptora reuniones online» → Desinstalar. Para quitar también el permiso de Google, entra en <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="ancho">
+    Grabadora transcriptora reuniones online · Hecho por <a href="https://lattzy.com">Lattzy</a> ·
+    <a href="privacidad.html">Privacidad</a> ·
+    <a href="https://github.com/Lattzy/grabadora-transcriptora-reuniones-online">Código fuente</a> ·
+    <a href="mailto:info@lattzy.com">info@lattzy.com</a>
+  </div>
+</footer>
+
+</body>
+</html>

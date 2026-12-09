@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+bin/
+obj/
+dist/
+# Transcripciones de reuniones reales: no se suben a ningún repositorio.
+pruebas/
+privado/
+Releases/
+*.ico.tmp
+# Especificación original (privada)
+prompt-grabadora-reuniones.md
+.claude/
+*.user

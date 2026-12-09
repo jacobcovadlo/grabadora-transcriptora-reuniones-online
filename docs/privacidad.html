@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad — Grabadora transcriptora reuniones online</title>
+<link rel="icon" href="icono.png">
+<style>
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, sans-serif; color:#1f2937; line-height:1.65; }
+  main { max-width:780px; margin:0 auto; padding:40px 24px 60px; }
+  h1 { font-size:1.9rem; margin-bottom:4px; }
+  h2 { font-size:1.2rem; margin-top:32px; }
+  .fecha { color:#6b7280; margin-top:0; }
+  a { color:#2563eb; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Grabadora transcriptora reuniones online</a></p>
+<h1>Política de privacidad</h1>
+<p class="fecha">Última actualización: 9 de diciembre de 2026</p>
+
+<p>«Grabadora transcriptora reuniones online» (la «app») es una aplicación de escritorio para Windows publicada por Lattzy. Esta política explica qué datos maneja la app, dónde van y qué control tienes sobre ellos.</p>
+
+<h2>Resumen</h2>
+<ul>
+  <li>La app funciona en tu ordenador. <b>Nosotros no tenemos servidores que reciban tus grabaciones, tus transcripciones ni tus datos.</b></li>
+  <li>El audio solo sale de tu ordenador hacia OpenRouter, con tu propia clave, para convertirlo en texto.</li>
+  <li>El texto se guarda en tu propio Google Drive. La app solo puede ver los archivos que crea ella.</li>
+</ul>
+
+<h2>1. Datos que se guardan en tu ordenador</h2>
+<ul>
+  <li><b>Audio de las reuniones</b> que decides grabar (tu micrófono y el sonido del ordenador). Se guarda en tu carpeta de usuario y se borra automáticamente a los 30 días de haberse transcrito (puedes cambiar el plazo en Ajustes).</li>
+  <li><b>Historial</b> de grabaciones (fecha, título, duración, estado, enlace al documento) y un registro técnico de errores.</li>
+  <li><b>Tus ajustes</b>, incluido el nombre con el que apareces en las transcripciones.</li>
+  <li><b>Tu clave de OpenRouter y el permiso de Google</b>, cifrados con la protección de datos de Windows (DPAPI), de modo que solo tu usuario de Windows puede leerlos.</li>
+</ul>
+
+<h2>2. OpenRouter (transcripción)</h2>
+<p>Para transcribir, la app envía los tramos con voz del audio a <a href="https://openrouter.ai">OpenRouter</a> usando la clave de tu propia cuenta. En cada petición la app exige proveedores que no conserven los datos y que no los usen para entrenar modelos (opciones «zero data retention» y «data collection: deny» de OpenRouter). El tratamiento por parte de OpenRouter se rige por su <a href="https://openrouter.ai/privacy">política de privacidad</a>. Lattzy no recibe ni ve ese audio ni el texto resultante.</p>
+
+<h2>3. Google Drive (uso de datos de usuario de Google)</h2>
+<p>Al pulsar «Conectar con Google», la app te pide un único permiso: <b><code>drive.file</code></b>, que solo le deja <b>ver, crear y modificar los archivos de Drive que ella misma crea</b>. No puede ver, leer ni cambiar el resto de tus archivos.</p>
+<p>Con ese permiso la app:</p>
+<ul>
+  <li>crea en tu Drive la carpeta «Reuniones» y sus subcarpetas por año y mes;</li>
+  <li>crea un Google Doc con la transcripción de cada reunión que grabas;</li>
+  <li>consulta el correo de la cuenta conectada, solo para mostrarte con qué cuenta estás conectado.</li>
+</ul>
+<p>Los datos de Google se usan exclusivamente para esa función visible para ti. No se envían a Lattzy ni a terceros, no se venden, no se usan para publicidad y no se usan para entrenar modelos de inteligencia artificial. El uso y la transferencia de la información recibida de las API de Google se ajustan a la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Datos del Usuario de los Servicios de las API de Google</a>, incluidos los requisitos de Uso Limitado.</p>
+<p>El permiso se guarda cifrado en tu ordenador. Puedes retirarlo cuando quieras desde la app (Ajustes → Desconectar) o en <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</p>
+
+<h2>4. Actualizaciones</h2>
+<p>La app consulta periódicamente GitHub para saber si hay una versión nueva y descargarla. Esa consulta no incluye ningún dato tuyo.</p>
+
+<h2>5. Lo que no hacemos</h2>
+<ul>
+  <li>No recogemos analíticas ni estadísticas de uso.</li>
+  <li>No tenemos cuentas de usuario ni bases de datos con tu información.</li>
+  <li>No compartimos datos con nadie, porque no los recibimos.</li>
+</ul>
+
+<h2>6. Grabar a otras personas</h2>
+<p>Eres responsable de informar a los participantes de que grabas la reunión y de cumplir la ley aplicable. La app te lo recuerda cada vez que empiezas a grabar.</p>
+
+<h2>7. Borrar tus datos</h2>
+<p>Al desinstalar la app desde Configuración de Windows se quita el programa. Tus grabaciones locales están en <code>%LOCALAPPDATA%\Grabadora</code> y tus ajustes en <code>%APPDATA%\Grabadora</code>; puedes borrar esas carpetas. Los documentos de Drive son tuyos y los gestionas desde Drive.</p>
+
+<h2>8. Contacto</h2>
+<p>Para cualquier pregunta sobre esta política: <a href="mailto:info@lattzy.com">info@lattzy.com</a>.</p>
+</main>
+</body>
+</html>
