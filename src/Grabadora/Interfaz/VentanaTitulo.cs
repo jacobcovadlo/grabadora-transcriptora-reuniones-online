@@ -87,10 +87,12 @@ public sealed class VentanaTitulo : Form
 
         if (lista.Count == 0)
         {
-            _estadoCalendario.Text = "No hay reuniones en tu calendario cerca de esta hora.";
+            _estadoCalendario.Text = "No hay reuniones en tu calendario hoy ni en las próximas 24 horas.";
             return;
         }
-        _estadoCalendario.Text = "Reuniones de tu calendario (haz clic en la que estás grabando):";
+        _estadoCalendario.Text = lista[0].Probable
+            ? "Reuniones de tu calendario (haz clic en la que estás grabando):"
+            : "Ahora no tienes ninguna reunión. Las más cercanas (haz clic para usar su nombre):";
         _reuniones.Items.AddRange(lista.Cast<object>().ToArray());
         _reuniones.Height = _reuniones.ItemHeight * Math.Min(lista.Count, 6) + 4;
         _reuniones.Visible = true;
