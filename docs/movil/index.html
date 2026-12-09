@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grabadora de reuniones</title>
+<meta name="description" content="Graba reuniones con el micrófono del móvil, transcríbelas y guárdalas como Google Docs en tu Drive.">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icono.png">
+<link rel="apple-touch-icon" href="../icono.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grabadora">
+<style>
+  :root { --azul:#2563eb; --rojo:#dc2626; --verde:#16803d; --texto:#1f2937; --suave:#6b7280; --borde:#e5e7eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--texto); background:#f9fafb; line-height:1.5; }
+  main { max-width:520px; margin:0 auto; padding:16px 16px calc(32px + env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; gap:10px; margin:4px 0 16px; }
+  header img { width:34px; height:34px; }
+  header b { font-size:1.05rem; }
+  header button { margin-left:auto; }
+  .tarjeta { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:1.1rem; margin:0 0 8px; }
+  p { margin:6px 0; }
+  .suave { color:var(--suave); font-size:.93rem; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=text], input[type=password], select { width:100%; font:inherit; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; background:#fff; }
+  .casilla { display:flex; gap:8px; align-items:flex-start; font-weight:400; }
+  .casilla input { margin-top:5px; }
+  button { font:inherit; border:1px solid #d1d5db; background:#fff; border-radius:10px; padding:10px 14px; cursor:pointer; }
+  button.principal { background:var(--azul); border-color:var(--azul); color:#fff; font-weight:600; }
+  button:disabled { opacity:.5; }
+  .fila { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .ok { color:var(--verde); } .mal { color:var(--rojo); }
+  #grabar { width:100%; height:120px; border-radius:18px; font-size:1.35rem; font-weight:700; color:#fff; background:var(--azul); border:0; }
+  #grabar.activo { background:var(--rojo); }
+  #reloj { font-size:2rem; font-weight:700; text-align:center; margin:10px 0 0; font-variant-numeric:tabular-nums; }
+  #nivel { height:6px; background:var(--borde); border-radius:3px; overflow:hidden; margin-top:8px; }
+  #nivel div { height:100%; width:0; background:var(--verde); transition:width .1s; }
+  .reunion { display:block; width:100%; text-align:left; margin-top:6px; }
+  .reunion.elegida { border-color:var(--azul); background:#eff6ff; }
+  .reunion small { color:var(--suave); display:block; }
+  ul.historial { list-style:none; padding:0; margin:0; }
+  ul.historial li { padding:8px 0; border-top:1px solid var(--borde); }
+  ul.historial li:first-child { border-top:0; }
+  .oculto { display:none !important; }
+  a { color:var(--azul); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../icono.png" alt="">
+    <b>Grabadora de reuniones</b>
+    <button id="botonAjustes" class="oculto" aria-label="Ajustes">⚙️</button>
+  </header>
+
+  <!-- ───────── Configuración ───────── -->
+  <section id="config" class="oculto">
+    <div class="tarjeta">
+      <h2>Configuración (unos 5 minutos)</h2>
+      <p class="suave">Graba reuniones con el micrófono del móvil. Al terminar, la transcripción se guarda como un Google Doc en tu Drive, en la carpeta «Reuniones». Todo va de tu móvil a tu OpenRouter y a tu Google: a nosotros no nos llega nada.</p>
+      <label for="nombre">1. Tu nombre</label>
+      <input id="nombre" type="text" autocomplete="name" placeholder="Por ejemplo: Ana">
+    </div>
+
+    <div class="tarjeta">
+      <h2>2. Tu clave de OpenRouter (transcripción)</h2>
+      <p class="suave">Si ya usas la grabadora del ordenador, es la misma clave. Si no: crea una cuenta gratis, carga saldo (con 5 $ hay para unas 100 horas) y crea una clave.</p>
+      <div class="fila">
+        <a href="https://openrouter.ai/sign-up" target="_blank" rel="noopener">Crear cuenta</a> ·
+        <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">Cargar saldo</a> ·
+        <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">Crear clave</a>
+      </div>
+      <label for="clave">Pega aquí la clave (empieza por «sk-or-»)</label>
+      <input id="clave" type="password" autocomplete="off" spellcheck="false">
+      <div class="fila"><button id="comprobar">Comprobar clave</button></div>
+      <p id="estadoClave"></p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>3. Tu Google: Drive y Calendar</h2>
+      <p class="suave">La app solo puede ver y modificar los documentos que crea ella, no el resto de tu Drive.</p>
+      <label class="casilla"><input id="usarCalendario" type="checkbox" checked> Usar también mi Google Calendar para poner solo el nombre de la reunión (recomendado; solo lee, nunca cambia nada)</label>
+      <p class="suave">Si Google avisa de que la app no está verificada, pulsa «Configuración avanzada» → «Ir a Grabadora…». Marca las casillas de permiso y pulsa «Continuar».</p>
+      <div class="fila"><button id="conectar">Conectar con Google</button></div>
+      <p id="estadoGoogle"></p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>4. Idioma de las reuniones</h2>
+      <select id="idioma">
+        <option value="es">Español</option>
+        <option value="en">Inglés</option>
+        <option value="auto">Detectar automáticamente (si mezclas idiomas)</option>
+      </select>
+      <div class="fila"><button id="terminar" class="principal">Terminar</button></div>
+      <p id="estadoConfig" class="mal"></p>
+    </div>
+  </section>
+
+  <!-- ───────── Grabar ───────── -->
+  <section id="app" class="oculto">
+    <div class="tarjeta">
+      <button id="grabar">● Empezar a grabar</button>
+      <div id="enCurso" class="oculto">
+        <div id="reloj">00:00</div>
+        <div id="nivel"><div></div></div>
+        <p class="suave" id="avisoPantalla">Deja esta pantalla abierta mientras grabas. Recuerda avisar a los demás de que estás grabando.</p>
+      </div>
+      <label for="titulo">Título de la reunión</label>
+      <input id="titulo" type="text" placeholder="Opcional">
+      <div id="reuniones"></div>
+    </div>
+
+    <div class="tarjeta" id="tarjetaProceso">
+      <h2>Tus grabaciones</h2>
+      <p id="estadoProceso" class="suave"></p>
+      <ul class="historial" id="historial"></ul>
+    </div>
+
+    <p class="suave">Consejo: añade esta página a la pantalla de inicio (en iPhone: Compartir → «Añadir a pantalla de inicio»; en Android: menú ⋮ → «Instalar app») para abrirla como una app.
+      El móvil no deja grabar el sonido de Teams, Zoom o WhatsApp desde el propio teléfono: para esas llamadas usa la <a href="../">grabadora del ordenador</a> o pon el altavoz.</p>
+  </section>
+</main>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="app.js"></script>
+</body>
+</html>
