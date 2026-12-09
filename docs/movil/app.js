@@ -10,6 +10,8 @@ const MODELO = 'openai/whisper-large-v3';
 const HZ = 16000;                 // audio que se envía: 16 kHz, mono, 16 bits
 const SEGUNDOS_TROZO = 240;       // OpenRouter corta cada petición a los ~60 s de proceso
 const EN_PARALELO = 3;
+const UMBRAL_VOZ = 0.002;         // volumen (RMS) a partir del cual se cuenta como posible voz
+const VOZ_MINIMA = 0.3;           // segundos con posible voz para enviar un trozo a transcribir
 const ALUCINACION = /subt[ií]tulos? (realizados|creados|hechos) por|amara\.org|gracias por ver( el v[ií]deo)?|suscr[ií]bete|no olvides suscribirte|thanks? for watching|^\W*(m[uú]sica|aplausos|risas)\W*$/i;
 
 const $ = id => document.getElementById(id);
@@ -271,7 +273,8 @@ async function empezar() {
     grabacion.frac = usado - Math.floor(usado);
     const rms = Math.sqrt(suma / Math.max(1, salida.length));
     grabacion.nivel = Math.max(rms, grabacion.nivel * 0.9);
-    if (rms > 0.01) grabacion.conVoz += salida.length;
+    if (rms > UMBRAL_VOZ) grabacion.conVoz += salida.length;
+    grabacion.pico = Math.max(grabacion.pico || 0, rms);
     grabacion.muestras.push(salida); grabacion.cuenta += salida.length;
     if (grabacion.cuenta >= HZ * SEGUNDOS_TROZO) cerrarTrozo();
   };
@@ -289,6 +292,7 @@ function cerrarTrozo() {
   const trozo = { id: r.g.id, n: r.n, segundos: r.cuenta / HZ, voz: r.conVoz / HZ, wav: wavDe(pcm) };
   r.muestras = []; r.cuenta = 0; r.conVoz = 0; r.n++;
   r.g.trozos = r.n; r.g.segundos += trozo.segundos;
+  r.g.voz = (r.g.voz || 0) + trozo.voz; r.g.pico = Math.max(r.g.pico || 0, r.pico || 0);
   guardarTrozo(trozo).then(() => guardarGrabacion(r.g));
 }
 
@@ -342,7 +346,7 @@ async function procesar(g) {
     await Promise.all(Array.from({ length: EN_PARALELO }, async () => {
       while (cola.length) {
         const t = cola.shift();
-        g.resultados[t.n] = t.voz < 1 ? { segmentos: [], coste: 0 } : await transcribirTrozo(t.wav);
+        g.resultados[t.n] = t.voz < VOZ_MINIMA && !g.forzar ? { segmentos: [], coste: 0, sinVoz: true } : await transcribirTrozo(t.wav);
         await guardarGrabacion(g);
         aviso(`Transcribiendo «${tituloDe(g)}»… ${++hechos}/${trozos.length}`);
       }
@@ -480,7 +484,8 @@ async function pintarHistorial() {
   for (const g of lista) {
     const li = document.createElement('li');
     const d = new Date(g.inicio);
-    li.innerHTML = `<b></b><br><span class="suave">${d.toLocaleDateString('es-ES')} ${hhmm(d)} · ${mmss(g.segundos)}</span> `;
+    const voz = g.voz === undefined ? '' : ` · voz ${Math.round(g.voz)} s (nivel ${Math.round((g.pico || 0) * 1000)})`;
+    li.innerHTML = `<b></b><br><span class="suave">${d.toLocaleDateString('es-ES')} ${hhmm(d)} · ${mmss(g.segundos)}${voz}</span> `;
     li.firstChild.textContent = tituloDe(g);
     const enlace = (texto, accion) => { const a = document.createElement('a'); a.href = '#'; a.textContent = texto;
       a.onclick = ev => { ev.preventDefault(); accion(); }; li.append(' · ', a); };
@@ -490,6 +495,12 @@ async function pintarHistorial() {
       enlace('Reintentar', async () => { if (g.error === 'token' || !tokenVale(10)) await pedirToken(false).catch(e => aviso(e.message, true)); procesarPendientes(); });
     } else li.append(Object.assign(document.createElement('span'), { className: 'suave', textContent: ' Pendiente…' }));
     if (g.trozos && !g.audioBorrado) {
+      if (g.estado === 'hecho') enlace('Volver a transcribir', async () => {
+        if (!confirm('Se volverá a transcribir el audio y se creará un Google Doc nuevo. ¿Seguir?')) return;
+        if (!tokenVale(10)) await pedirToken(false).catch(e => aviso(e.message, true));
+        Object.assign(g, { estado: 'pendiente', resultados: {}, url: null, forzar: true });
+        await guardarGrabacion(g); procesarPendientes();
+      });
       enlace('Descargar audio', () => descargarAudio(g));
       enlace('Borrar audio', async () => {
         if (!confirm('¿Borrar el audio de esta grabación del móvil? El Google Doc no se borra.')) return;
