@@ -126,6 +126,45 @@ async function reunionesCercanas() {
     .slice(0, 6);
 }
 
+/** La carpeta «Reuniones» del Drive (la crea si no existe), con sus datos privados de la app. */
+async function carpetaReuniones() {
+  const q = "mimeType='application/vnd.google-apps.folder' and name='Reuniones' and trashed=false and 'root' in parents";
+  const lista = await google_(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,appProperties)`);
+  if (lista.files?.length) return lista.files[0];
+  return google_('https://www.googleapis.com/drive/v3/files?fields=id,appProperties', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Reuniones', mimeType: 'application/vnd.google-apps.folder', parents: ['root'] }),
+  });
+}
+
+// Copia de la configuración en tu Google: va en datos ocultos de la carpeta «Reuniones» que solo
+// ve esta app (no es un archivo visible). La clave de OpenRouter NO se copia: es una contraseña y
+// se queda solo en este móvil. Al recuperar, hay que volver a pegarla.
+async function guardarEnGoogle() {
+  if (!tokenVale()) return;
+  try {
+    const carpeta = await carpetaReuniones();
+    await google_(`https://www.googleapis.com/drive/v3/files/${carpeta.id}?fields=id`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appProperties: {
+        movil_nombre: ajustes.nombre.slice(0, 80), movil_idioma: ajustes.idioma,
+        movil_calendario: String(ajustes.usarCalendario), movil_clave: null,
+      } }),
+    });
+    ajustes.copiaGoogle = true; guardarAjustes();
+  } catch { /* sin copia esta vez; se reintenta en el siguiente cambio */ }
+}
+
+async function recuperarDeGoogle() {
+  const p = (await carpetaReuniones()).appProperties || {};
+  if (!p.movil_idioma) return false;
+  ajustes.nombre = p.movil_nombre || ajustes.nombre;
+  ajustes.idioma = p.movil_idioma || ajustes.idioma;
+  ajustes.usarCalendario = p.movil_calendario !== 'false';
+  guardarAjustes();
+  return true;
+}
+
 /** Busca (o crea) Reuniones/AAAA/MM. Con drive.file solo se ven las carpetas que creó la app. */
 async function carpetaDrive(fecha) {
   const partes = ['Reuniones', String(fecha.getFullYear()), String(fecha.getMonth() + 1).padStart(2, '0')];
@@ -363,6 +402,7 @@ async function procesar(g) {
     }
     const doc = await subirDoc(nombreDoc(g), htmlDoc(g, quitarRepetidas(lineas), idioma), new Date(g.inicio));
     Object.assign(g, { estado: 'hecho', url: doc.webViewLink, coste, error: null });
+    if (!ajustes.copiaGoogle) await guardarEnGoogle();
     await guardarGrabacion(g);
     aviso(`Listo: «${tituloDe(g)}» está en tu Drive.`);
   } catch (e) {
@@ -538,6 +578,21 @@ $('comprobar').onclick = async () => {
 
 $('usarCalendario').onchange = () => { ajustes.usarCalendario = $('usarCalendario').checked; guardarAjustes(); };
 
+$('recuperar').onclick = async () => {
+  try {
+    estado('estadoRecuperar', 'Completa el permiso en la ventana de Google…', true);
+    await pedirToken(true);
+    localStorage.setItem('grabadora.cuenta', (await correoGoogle()) || 'tu cuenta de Google');
+    const habia = await recuperarDeGoogle();
+    mostrar('config');
+    if (clave.leer()) { ajustes.hecho = true; guardarAjustes(); mostrar('app'); pintarHistorial(); return; }
+    estado('estadoRecuperar', habia
+      ? 'Recuperado tu nombre, idioma y Google. Solo falta pegar tu clave de OpenRouter (paso 2) y pulsar «Terminar».'
+      : 'Google conectado, pero no había nada guardado. Rellena el nombre y la clave de abajo (solo esta vez).', true);
+    $('clave').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (e) { estado('estadoRecuperar', `No se pudo: ${e.message}`, false); }
+};
+
 $('conectar').onclick = async () => {
   try {
     estado('estadoGoogle', 'Completa el permiso en la ventana de Google…', true);
@@ -557,6 +612,7 @@ $('terminar').onclick = () => {
   if (!googleConectado()) return estado('estadoConfig', 'Falta conectar con Google (paso 3).', false);
   ajustes.hecho = true;
   guardarAjustes();
+  guardarEnGoogle();
   mostrar('app');
   pintarHistorial();
 };
